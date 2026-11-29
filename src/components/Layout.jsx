@@ -1,11 +1,20 @@
-import { ShoppingCart, Search, User, Package, Heart, LogOut, Sun, Moon } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ShoppingCart, Search, User, Package, Heart, LogOut, Sun, Moon, LayoutDashboard } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/AuthContext'
 
 export function Layout({ children }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const { theme, setTheme } = useTheme()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    setIsProfileOpen(false)
+    navigate('/')
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-300">
@@ -38,18 +47,31 @@ export function Layout({ children }) {
                  onMouseEnter={() => setIsProfileOpen(true)}
                  onMouseLeave={() => setIsProfileOpen(false)}>
               
-              <button className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors">
-                <User className="w-5 h-5" /> 
-                <span className="hidden lg:block">Login</span>
-              </button>
+              {user ? (
+                <Link to="/dashboard" className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors">
+                  <LayoutDashboard className="w-5 h-5" />
+                  <span className="hidden lg:block">Dashboard</span>
+                </Link>
+              ) : (
+                <Link to="/login" className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors">
+                  <User className="w-5 h-5" />
+                  <span className="hidden lg:block">Login</span>
+                </Link>
+              )}
 
               {/* Dropdown */}
               {isProfileOpen && (
                 <div className="absolute top-full right-0 w-64 pt-2">
                   <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden mt-1 animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
-                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">New customer?</span>
-                      <Link to="/" className="text-xs font-bold text-primary hover:underline">Sign Up</Link>
+                      {user ? (
+                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate" title={user.email}>{user.email}</span>
+                      ) : (
+                        <>
+                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">New customer?</span>
+                          <Link to="/login" className="text-xs font-bold text-primary hover:underline">Sign Up</Link>
+                        </>
+                      )}
                     </div>
                     <div className="p-2 space-y-1">
                       <Link to="/" className="flex items-center gap-3 px-3 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors">
@@ -61,11 +83,31 @@ export function Layout({ children }) {
                       <Link to="/" className="flex items-center gap-3 px-3 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors">
                         <Heart className="w-4 h-4" /> Wishlist
                       </Link>
+                      {user && (
+                        <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors">
+                          <LogOut className="w-4 h-4" /> Logout
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
               )}
             </div>
+
+            {user && (
+              <>
+                <span className="hidden xl:block max-w-[180px] truncate text-sm text-white/90" title={user.email}>
+                  {user.email}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span className="hidden lg:block">Logout</span>
+                </button>
+              </>
+            )}
 
             <Link to="/cart" className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors relative">
               <ShoppingCart className="w-5 h-5" />
