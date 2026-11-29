@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Mail, Lock, LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_REGEX = /^(?!.*\.\.)[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
 
 function validate(email, password) {
   const errors = {}
