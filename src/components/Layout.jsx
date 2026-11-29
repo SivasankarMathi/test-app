@@ -46,7 +46,7 @@ export function Layout({ children }) {
                   <span className="hidden lg:block max-w-[180px] truncate">{user.email}</span>
                 </span>
               ) : (
-                <Link to="/login" className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors">
+                <Link to="/login" aria-label="Login" className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors">
                   <User className="w-5 h-5" />
                   <span className="hidden lg:block">Login</span>
                 </Link>
@@ -86,6 +86,7 @@ export function Layout({ children }) {
             {user && (
               <button
                 onClick={logout}
+                aria-label="Logout"
                 className="flex items-center gap-2 hover:bg-white/10 px-3 py-2 rounded-lg text-white font-medium text-sm transition-colors"
               >
                 <LogOut className="w-5 h-5" />
